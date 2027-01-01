@@ -44,7 +44,6 @@ export async function getAccessToken(expectedSteamID = null) {
         cachedAccess.updated_at > Date.now() - 30 * 60 * 1000
     ) {
         if (!expectedSteamID || expectedSteamID === cachedAccess.steam_id) {
-            console.log('Using stored access token:', cachedAccess);
             return cachedAccess;
         }
     }
@@ -85,6 +84,5 @@ export async function getAccessToken(expectedSteamID = null) {
 
     await store.set(storageKey.ACCESS_TOKEN, accessToken)
 
-    console.log('Fetched access_token', accessToken);
     return accessToken;
 }

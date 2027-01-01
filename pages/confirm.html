@@ -1,0 +1,17 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Confirm trade | EtherCS</title>
+<link rel="stylesheet" href="style.css">
+<h1>Send this item?</h1>
+<div id="order" hidden>
+    <img id="image" alt="">
+    <p><strong id="item"></strong><br><span class="muted" id="price"></span></p>
+    <div class="card">To <strong id="buyer"></strong><br><span class="muted" id="buyer-id"></span></div>
+    <p class="muted">Only this item leaves your inventory. You get nothing back in the Steam offer: EtherCS pays you after Steam's protection period.</p>
+</div>
+<p id="message" role="status">Checking the order…</p>
+<div class="row">
+    <button id="cancel">Cancel</button>
+    <button id="send" class="primary" disabled>Send trade offer</button>
+</div>
+<script src="confirm.js" type="module"></script>

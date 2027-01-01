@@ -1,67 +1,37 @@
 import { env } from "../config/env.js"
 
-/*
-Fetches pending trades user has on platform EtherCS
-*/
-export async function fetchPendingTrades() {
+// Calls to EtherCS, with the user's own session cookie.
+async function call(path, options = {}) {
     try {
-        const resp = await fetch(`${env.ethercs_api_url}/me/get-pending-trades`, {
-            credentials: 'include',
+        const resp = await fetch(`${env.ethercs_api_url}${path}`, {
+            ...options,
+            credentials: "include",
+            headers: { "Content-Type": "application/json", "X-EtherCS-Extension": "1" },
         });
-
-        if (!resp.ok) {
-            // Attempt to extract error message if present in JSON
-            const errorData = await resp.json().catch(() => null);
-            const reason = errorData?.reason || resp.statusText || 'Unknown error';
-            throw new Error(`Server error (${resp.status}): ${reason}`);
+        const data = await resp.json().catch(() => null);
+        if (!resp.ok || !data || typeof data !== "object") {
+            const message = resp.status === 401
+                ? "Sign in to EtherCS first."
+                : data?.message || data?.error || `EtherCS error ${resp.status}`;
+            return { success: false, error: message };
         }
-
-        const data = await resp.json();
-
-        // Validate the structure
-        if (!data || typeof data !== 'object' || !Array.isArray(data.trades)) {
-            throw new Error('Malformed response structure');
-        }
-
         return data;
-    } catch (err) {
-        console.error('[fetchPendingTrades] Error:', err);
-        return { success: false, trades: [] }; // Safe fallback
+    } catch {
+        return { success: false, error: "Could not reach EtherCS." };
     }
 }
 
-export async function processMatchingOffers(data) {
-    try {
-        const resp = await fetch(`${env.ethercs_api_url}/me/process-matching-offers`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(data),
-        });
-
-        const text = await resp.text();  // safer than .json() directly
-
-        if (!resp.ok) {
-            console.error(`HTTP ${resp.status}: ${text}`);
-            return { success: false, error: `HTTP ${resp.status}` };
-        }
-
-        let result;
-        try {
-            result = JSON.parse(text);
-        } catch (e) {
-            console.error("Failed to parse JSON response:", text);
-            return { success: false, error: "Invalid JSON response" };
-        }
-
-        if (!result || typeof result !== 'object') {
-            console.error("Malformed result:", result);
-            return { success: false, error: "Malformed response" };
-        }
-
-        return result;
-
-    } catch (e) {
-        console.error("Failed to send trade status update", e);
-        return { success: false, error: "Fetch failed" };
-    }
+export async function fetchPendingTrades() {
+    const data = await call("/me/get-pending-trades");
+    return data.success && Array.isArray(data.trades) ? data : { success: false, trades: [] };
 }
+
+export const processMatchingOffers = (offers) =>
+    call("/me/process-matching-offers", { method: "POST", body: JSON.stringify(offers) });
+
+export const fetchTradePayload = (orderId) => call(`/get-trade-payload/${orderId}`);
+
+export const reportTradeSent = (orderId, tradeOfferId) =>
+    call("/me/trade-sent", { method: "POST", body: JSON.stringify({ order_id: orderId, trade_offer_id: tradeOfferId }) });
+
+export const fetchStatus = () => call("/me/extension-status");

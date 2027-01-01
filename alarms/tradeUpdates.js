@@ -1,7 +1,6 @@
 import { fetchTradesFromAPI } from "../utils/fetchTrades.js";
 import { processMatchingOffers } from "../services/EtherCSAPI.js";
 import { cancelTradeOffer } from "../utils/cancelTrade.js";
-import { pingTradeStatus } from "./tradePings.js";
 import { storageKey, store } from "../storage/store.js";
 
 export async function pingSentTrades(pendingTrades) {
@@ -33,8 +32,6 @@ export async function pingSentTrades(pendingTrades) {
         return;
     }
 
-    console.log("Matching offers:", matchingOffers);
-
     const result = await processMatchingOffers(matchingOffers)
 
     if (!result.success) {
@@ -49,8 +46,6 @@ export async function pingCancelledTrades(pendingTrades) {
 
     try {
         resp = await fetchTradesFromAPI();
-        console.log("Fetched trades:", resp);
-
         if (!Array.isArray(resp) || resp.length < 1) {
             return;
         }
@@ -81,8 +76,6 @@ export async function pingCancelledTrades(pendingTrades) {
         return { cancelled: 0, offers: [], processed: false };
     }
 
-    console.log("Matching active offers (older than 12 hours):", offersToCancel);
-
     for (const offer of offersToCancel) {
         try {
             await cancelTradeOffer(offer.offer_id);
@@ -92,8 +85,7 @@ export async function pingCancelledTrades(pendingTrades) {
         }
     }
 
-    await pingTradeStatus();
-
+    // Not pinged again from here: a cancel that keeps failing would loop. The next alarm picks it up.
     return {
         cancelled: offersToCancel.length,
         offers: offersToCancel,
