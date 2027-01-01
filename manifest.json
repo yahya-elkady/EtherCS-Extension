@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "EtherCS Market Extension",
-  "version": "0.10",
+  "version": "0.11",
   "permissions": [
     "cookies",
     "declarativeNetRequestWithHostAccess",
@@ -9,10 +9,11 @@
     "alarms"
   ],
   "host_permissions": [
-        "*://*.steamcommunity.com/*",
-        "*://*.steampowered.com/*",
-        "http://ethercs.com:3000/*"
-    ],
+    "https://steamcommunity.com/*",
+    "https://api.steampowered.com/*",
+    "http://ethercs.com:3000/*",
+    "http://localhost:3000/*"
+  ],
   "background": {
     "service_worker": "background.js",
     "type": "module"
@@ -27,6 +28,13 @@
     ]
   },
   "externally_connectable": {
-    "matches": ["http://ethercs.com:3000/*", "http://localhost:3000/*"]
+    "matches": [
+      "http://ethercs.com:3000/*",
+      "http://localhost:3000/*"
+    ]
+  },
+  "action": {
+    "default_popup": "pages/popup.html",
+    "default_title": "EtherCS"
   }
 }

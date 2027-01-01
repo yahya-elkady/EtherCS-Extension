@@ -38,26 +38,14 @@ export async function fetchTradesFromAPI() {
 }
 
 /*
-Get the user's sent trades through HTML - User must be logged into steam on the same browser
-===== USELESS FUNCTION FOR NOW, SINCE THERE'S NO FUNCTION YET TO PARSE INDIVIDUAL TRADES OUT OF HTML ===
+Offers other people sent to this user, as Steam returns them
 */
-export async function fetchTradesFromHTML() {
-
-    const resp = await fetch(`https://steamcommunity.com/id/me/tradeoffers/sent`, {
-        credentials: 'include',
-        redirect: 'follow'
-    });
-
-    const body = await resp.text();
-
-    if (body.match(/html .+? lang="en">/)) {
-        return body;
+export async function fetchReceivedOffers() {
+    const access = await getAccessToken();
+    const resp = await fetch(
+        `https://api.steampowered.com/IEconService/GetTradeOffers/v1/?access_token=${access.token}&get_received_offers=true`);
+    if (resp.status !== 200) {
+        throw new Error('invalid status');
     }
-
-    const englishResp = await fetch(`${resp.url}?l=english`, {
-        credentials: 'include',
-        redirect: 'follow',
-    });
-
-    return englishResp.text();
+    return (await resp.json()).response?.trade_offers_received || [];
 }

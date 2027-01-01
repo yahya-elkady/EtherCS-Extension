@@ -3,9 +3,12 @@ export const storageKey = {
     LAST_TRADE_PING_ATTEMPT: 'last_trade_ping_attempt',
 };
 
+// The access token is a key to the Steam account: it is kept in memory only, never on disk
+const area = (key) => (key === storageKey.ACCESS_TOKEN ? chrome.storage.session : chrome.storage.local);
+
 class Store {
     async get(key) {
-        const data = await chrome.storage.local.get(key);
+        const data = await area(key).get(key);
         if (!data || !(key in data)) return null;
 
         try {
@@ -16,11 +19,11 @@ class Store {
     }
 
     async set(key, value) {
-        return chrome.storage.local.set({ [key]: JSON.stringify(value) });
+        return area(key).set({ [key]: JSON.stringify(value) });
     }
 
     async remove(key) {
-        return chrome.storage.local.remove(key);
+        return area(key).remove(key);
     }
 }
 

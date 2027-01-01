@@ -20,6 +20,23 @@ The EtherCS Extension is a companion tool to the EtherCS marketplace, built to *
 - Designed to scale alongside the marketplace as trading volume grows.  
 
 ## Relation to EtherCS  
-This extension is not standalone it, directly supports the **EtherCS marketplace** (Repo can be found on my profile) by executing trades on behalf of users. While EtherCS handles listings, pricing, and transactions, the extension provides the backend automation needed to complete Steam trades seamlessly.  
+This extension is not standalone it, directly supports the **EtherCS marketplace** (Repo can be found on my profile) by executing trades on behalf of users. While EtherCS handles listings, pricing, and transactions, the extension provides the backend automation needed to complete Steam trades seamlessly.
 
----
+## How a trade is sent
+
+1. The EtherCS page can only name an order number.
+2. The extension asks EtherCS for that order itself and shows the item and the buyer in its own window.
+3. On **Send**, it asks again, refuses if anything changed, and sends exactly one item.
+
+## Development
+
+Load this folder as an unpacked extension. It talks to `http://ethercs.com:3000`.
+
+```
+npm test
+npm run build            # dist/chrome and dist/firefox for https://ethercs.com
+```
+
+The Steam access token stays in memory, is never logged and is never sent to EtherCS.
+
+After publishing to a store, set the extension's ID as `EXTENSION_ID` on the server.

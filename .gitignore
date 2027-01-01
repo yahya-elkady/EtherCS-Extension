@@ -1,2 +1,4 @@
 # Ignore metadata folder
 _metadata/
+# Built store packages
+dist/

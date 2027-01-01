@@ -1,6 +1,5 @@
 import { storageKey, store } from "../storage/store.js";
 import { fetchPendingTrades } from "../services/EtherCSAPI.js";
-import { getAccessToken } from "../utils/steam.js";
 import { pingSentTrades, pingCancelledTrades } from "./tradeUpdates.js";
 
 export const PING_TRADE_STATUS_ALARM_NAME = 'ethercs_trade_status_ping';
@@ -28,21 +27,9 @@ export async function pingTradeStatus(/* Expected SteamID here */) {
         return;
     }
 
-    let access;
-
-    try {
-        access = await getAccessToken(/* Expected SteamID here */);
-    } catch (e) {
-        console.error('failed to fetch access token', e);
-    }
-
-    const response = [];
     if (pendingTrades.length > 0) {
-        const response = await pingUpdates(pendingTrades);
+        await pingUpdates(pendingTrades);
     }
-
-    return response;
-
 }
 
 async function pingUpdates(pendingTrades) {

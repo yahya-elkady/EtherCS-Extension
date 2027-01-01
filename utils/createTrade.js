@@ -45,9 +45,6 @@ export async function createTradeOffer(req) {
         ? 'https://steamcommunity.com/tradeoffer/new/send?l=english'
         : 'https://steamcommunity.com/tradeoffer/new/send';
 
-    console.log("[CreateTradeOffer] Sending offer to URL:", url);
-    console.log("[CreateTradeOffer] FormData:", formData.toString());
-
     let response;
     try {
         response = await fetch(url, {
@@ -73,9 +70,6 @@ export async function createTradeOffer(req) {
     } catch (e) {
         console.warn("[CreateTradeOffer] Failed to parse Steam response JSON:", e);
     }
-
-    console.log("[CreateTradeOffer] Response status:", response.status);
-    console.log("[CreateTradeOffer] Response text:", text);
 
     return {
         status: response.status,
